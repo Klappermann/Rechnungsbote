@@ -1,0 +1,89 @@
+name: Windows-Programm (rbote.exe)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # für das Anhängen an ein Release bei Tags
+
+jobs:
+  bauen:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: rbote.exe bauen (build.bat, wie lokal)
+        shell: cmd
+        env:
+          PYTHON: python
+        run: build.bat --ohne-pause
+
+      - name: Probelauf der exe
+        shell: pwsh
+        run: |
+          $exe = "dist\Rechnungsbote\rbote.exe"
+          $env:RECHNUNGSBOTE_DATEN = "$env:RUNNER_TEMP\rbote-daten"
+          New-Item -ItemType Directory -Force $env:RECHNUNGSBOTE_DATEN | Out-Null
+          '{"auftraggeber":{"name":"Probe GmbH","iban":"DE02120300000000202051"}}' | Set-Content "$env:RECHNUNGSBOTE_DATEN\konfiguration.json" -Encoding utf8
+          & $exe umwandeln tests\daten\rechnung_cii.xml -o "$env:RUNNER_TEMP\probe.xml" --ohne-historie
+          if ($LASTEXITCODE -ne 0) { throw "umwandeln fehlgeschlagen" }
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\probe.xml" -Pattern "pain.001.001.09" -Quiet)) { throw "keine pain.001 erzeugt" }
+          $web = Start-Process -FilePath $exe -ArgumentList "web","--kein-browser" -PassThru -NoNewWindow
+          Start-Sleep -Seconds 8
+          $antwort = Invoke-WebRequest -Uri "http://127.0.0.1:8765/einrichten" -UseBasicParsing
+          Stop-Process -Id $web.Id -Force
+          if ($antwort.Content -notmatch "Rechnungsbote") { throw "Web-Oberfläche antwortet nicht richtig" }
+          $zip = Get-ChildItem dist\Rechnungsbote-*-windows.zip | Select-Object -First 1
+          "ZIP=$($zip.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Probelauf erfolgreich: $($zip.Name)"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rechnungsbote-windows
+          path: ${{ env.ZIP }}
+
+      - name: Tag passt zur Programmversion (nur bei Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = (& dist\Rechnungsbote\rbote.exe --version) -replace '[^0-9.]', ''
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} passt nicht zur Programmversion $version" }
+
+      - name: An Release anhängen (nur bei Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ env.ZIP }}
+
+  start-bat:
+    # Prüft start.bat wie auf einem frischen Rechner: defekte .venv wird erkannt und neu angelegt,
+    # Python wird ohne Vorgabe gefunden, danach gibt es den Befehl rbote in der .venv.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: start.bat mit defekter .venv
+        timeout-minutes: 6
+        shell: cmd
+        run: |
+          REM Defekte .venv wie nach einer Python-Neuinstallation: Basis-Python existiert nicht mehr
+          python -m venv .venv || exit /b 1
+          powershell -NoProfile -Command "(Get-Content .venv\pyvenv.cfg) -replace '^home = .*', 'home = C:\gibt-es-nicht' | Set-Content .venv\pyvenv.cfg"
+          echo --- start.bat ---
+          call start.bat --version < nul
+          if errorlevel 1 exit /b 1
+          .venv\Scripts\rbote.exe --version || exit /b 1
+          .venv\Scripts\python.exe -m zugferd2pain umwandeln --help > nul || exit /b 1
+          echo start.bat in Ordnung
