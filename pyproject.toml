@@ -1,0 +1,24 @@
+[project]
+name = "zugferd2pain"
+version = "0.7.0"
+description = "ZUGFeRD/Factur-X/XRechnung -> SEPA-Überweisung (pain.001.001.09)"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["pypdf[crypto]>=5.0", "lxml>=5.0", "flask>=3.0", "cryptography>=42", "waitress>=3.0"]
+
+[project.scripts]
+rbote = "zugferd2pain.__main__:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["zugferd2pain", "zugferd2pain.schemas"]  # schemas: nur Datendateien (XSD)
+
+[tool.setuptools.package-data]
+"zugferd2pain.schemas" = ["*.xsd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

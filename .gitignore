@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+konfiguration.json
+
+# Personenbezogene Daten nie ins Repository
+*.sqlite
+*.sqlite-journal
+*.tresor
+*.tresor.bak
+*.tresor.neu
+auskunft_*.csv
+pain001_*.xml
+*.umgezogen
+*.kopie
+build/
+dist/
+version_info.txt
+.venv-build/
+*.egg-info/

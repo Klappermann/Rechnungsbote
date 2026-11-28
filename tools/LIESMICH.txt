@@ -1,0 +1,37 @@
+Rechnungsbote - E-Rechnungen (ZUGFeRD, Factur-X, XRechnung) in SEPA-Überweisungen (pain.001) umwandeln
+=====================================================================================================
+
+Starten
+-------
+Den Ordner "Rechnungsbote" an einen beliebigen Ort entpacken (z. B. C:\Programme\Rechnungsbote
+oder in den eigenen Benutzerordner) und rbote.exe doppelklicken. Es öffnet sich ein Fenster und
+der Browser mit der Oberfläche (http://127.0.0.1:8765). Zum Beenden das Fenster schließen.
+
+Beim ersten Start zeigt Windows eventuell "Der Computer wurde durch Windows geschützt".
+Das liegt daran, dass das Programm (noch) nicht digital signiert ist. Weiter über
+"Weitere Informationen" und "Trotzdem ausführen".
+
+Daten
+-----
+Tresor (Lieferantenstamm, Historie, verschlüsselt) und Einstellungen liegen in
+%LOCALAPPDATA%\Rechnungsbote, nicht im Programmordner. Ein Update ist daher einfach:
+neuen Ordner über den alten entpacken. Für eine Datensicherung die Datei
+rechnungsbote.tresor aus diesem Ordner kopieren.
+
+Kommandozeile
+-------------
+In einer Eingabeaufforderung im Programmordner (oder mit dem Ordner im PATH):
+
+  rbote                         Oberfläche starten (wie Doppelklick)
+  rbote web --port 8766         Oberfläche auf anderem Port
+  rbote umwandeln A.pdf B.pdf -o ueberweisungen.xml -b BENUTZER
+  rbote umwandeln *.pdf -o ueberweisungen.xml --ohne-historie
+  rbote --datenordner D:\Daten\Rechnungsbote ...   anderer Datenordner
+  rbote --help                  alle Möglichkeiten
+  rbote --version
+
+Lizenz
+------
+MIT-Lizenz (LICENSE.txt, unverbindliche deutsche Übersetzung in LIZENZ.de.txt).
+Das Programm wird ohne jede Gewährleistung bereitgestellt. Bitte jede Überweisung
+vor der Freigabe in der Banking-Software prüfen.

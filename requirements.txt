@@ -1,0 +1,5 @@
+pypdf[crypto]>=5.0
+lxml>=5.0
+flask>=3.0
+cryptography>=42
+waitress>=3.0

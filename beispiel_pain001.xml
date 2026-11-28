@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>Z2P-20261125141313-4B46B46B</MsgId>
+      <CreDtTm>2026-11-25T14:13:13</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>980.00</CtrlSum>
+      <InitgPty>
+        <Nm>Muster GmbH</Nm>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>Z2P-20261125141313-4B46B46B-1</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <BtchBookg>false</BtchBookg>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>980.00</CtrlSum>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>SEPA</Cd>
+        </SvcLvl>
+      </PmtTpInf>
+      <ReqdExctnDt>
+        <Dt>2026-12-04</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>Muster GmbH</Nm>
+        <PstlAdr>
+          <TwnNm>Münster</TwnNm>
+          <Ctry>DE</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>DE02120300000000202051</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>GENODEF1S02</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <ChrgBr>SLEV</ChrgBr>
+      <CdtTrfTxInf>
+        <PmtId>
+          <EndToEndId>RE-2026-0815</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="EUR">980.00</InstdAmt>
+        </Amt>
+        <CdtrAgt>
+          <FinInstnId>
+            <BICFI>COBADEFFXXX</BICFI>
+          </FinInstnId>
+        </CdtrAgt>
+        <Cdtr>
+          <Nm>Bäckerei Größe &amp; Co. KG</Nm>
+          <PstlAdr>
+            <StrtNm>Prinzipalmarkt 1</StrtNm>
+            <PstCd>48143</PstCd>
+            <TwnNm>Münster</TwnNm>
+            <Ctry>DE</Ctry>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <IBAN>DE89370400440532013000</IBAN>
+          </Id>
+        </CdtrAcct>
+        <RmtInf>
+          <Ustrd>RE RE-2026-0815 vom 20.11.2026 abzgl. 20,00 Skonto</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

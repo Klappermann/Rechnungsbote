@@ -1,0 +1,18 @@
+{
+  "auftraggeber": {
+    "name": "Muster GmbH",
+    "iban": "DE02120300000000202051",
+    "bic": "",
+    "strasse": "",
+    "plz": "",
+    "ort": "",
+    "land": "DE"
+  },
+  "optionen": {
+    "ausfuehrung": "faelligkeit",
+    "sammelbuchung": true,
+    "zeichensatz": "epc",
+    "empfaengeradresse": true,
+    "auftraggeberadresse": false
+  }
+}
