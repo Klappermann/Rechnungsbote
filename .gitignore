@@ -10,6 +10,7 @@ konfiguration.json
 *.tresor
 *.tresor.bak
 *.tresor.neu
+*.tresor.sperre
 auskunft_*.csv
 pain001_*.xml
 *.umgezogen
