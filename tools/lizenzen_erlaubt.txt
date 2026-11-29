@@ -1,0 +1,20 @@
+# Lizenzen, die für Pakete im Rechnungsboten erlaubt sind (eine pro Zeile, genau wie pip-licenses sie meldet).
+# Geprüft von tools/lizenzen.py pruefen (auch in der GitHub Action "Lizenzen und Sicherheit").
+# Nur freizügige Lizenzen, die mit der MIT-Lizenz des Rechnungsboten verträglich sind.
+# Copyleft (GPL, LGPL, AGPL, MPL, EUPL ...) bewusst nicht: vor einer Aufnahme erst klären.
+MIT
+MIT License
+MIT-0
+BSD License
+BSD-2-Clause
+BSD-3-Clause
+Apache-2.0
+Apache Software License
+Apache-2.0 OR BSD-3-Clause
+Apache-2.0 OR BSD-2-Clause
+ISC
+ISC License (ISCL)
+Zope Public License
+ZPL-2.1
+Python Software Foundation License
+PSF-2.0
