@@ -366,9 +366,17 @@ def _automatisch_loeschen() -> None:
 
 
 def _sicheres_ziel(ziel: str | None) -> str:
-    if ziel and ziel.startswith("/") and not ziel.startswith("//"):
-        return ziel.rstrip("?")
-    return url_for("start")
+    """Nur Pfade dieser Seite als Ziel nach der Anmeldung zulassen (kein offener Redirect).
+
+    Browser lesen "\\" wie "/" und überspringen Tabulatoren und Zeilenumbrüche, aus "/\\x.de"
+    oder "/\t/x.de" würde also "//x.de" (eine fremde Seite). Solche Ziele werden verworfen.
+    """
+    if not ziel or "\\" in ziel or any(ord(c) < 32 or ord(c) == 127 for c in ziel):
+        return url_for("start")
+    teile = urlparse(ziel)
+    if teile.scheme or teile.netloc or not ziel.startswith("/") or ziel.startswith("//"):
+        return url_for("start")
+    return ziel.rstrip("?")
 
 
 @app.route("/einrichten", methods=["GET", "POST"])
