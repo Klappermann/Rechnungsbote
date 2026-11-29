@@ -22,6 +22,8 @@ LICENSES/LicenseRef-*.txt: *
 tools/scancode_erwartet.txt: *
 .github/workflows/*.yml: *
 README.md: *
+# Verweist nur auf das Developer Certificate of Origin
+CONTRIBUTING.md: LicenseRef-scancode-dco-1.1
 
 [pakete]
 # Freizügige Lizenzen, mit MIT verträglich
