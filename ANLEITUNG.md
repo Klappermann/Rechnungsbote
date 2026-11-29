@@ -94,6 +94,48 @@ zeigt **Einstellungen → Datenordner**.
 
 **Datensicherung:** Die Datei `rechnungsbote.tresor` regelmäßig kopieren, z. B. auf einen USB-Stick.
 
+### Anderer Datenordner, z. B. gemeinsam für mehrere Benutzer
+
+Standardmäßig hat jeder Windows-Benutzer seinen eigenen Datenordner. Sollen mehrere Personen
+(auch an verschiedenen PCs) mit demselben Lieferantenstamm und derselben Historie arbeiten, legen
+Sie die Daten in einen Ordner, den alle erreichen, z. B. `D:\Daten\Rechnungsbote` oder eine
+Netzwerkfreigabe wie `\\server\buchhaltung\Rechnungsbote`. Jede Person meldet sich dort mit ihrem
+eigenen Benutzer an.
+
+**Am einfachsten mit einer Verknüpfung:**
+
+1. Rechtsklick auf `rbote.exe` → „Verknüpfung erstellen“ (bzw. „Weitere Optionen anzeigen“ →
+   „Verknüpfung erstellen“) und die Verknüpfung z. B. auf den Desktop legen.
+2. Rechtsklick auf die Verknüpfung → „Eigenschaften“. Im Feld **Ziel** hinter den Pfad zur exe
+   ein Leerzeichen und `--datenordner` mit dem gewünschten Ordner anhängen, z. B.:
+
+   ```
+   "C:\Users\Anna\Rechnungsbote\rbote.exe" --datenordner "D:\Daten\Rechnungsbote"
+   ```
+
+   Anführungszeichen sind nötig, wenn ein Pfad Leerzeichen enthält.
+3. Den Rechnungsboten künftig nur noch über diese Verknüpfung starten. Ob der richtige Ordner
+   verwendet wird, sieht ein Administrator unter **Einstellungen → Datenordner**.
+
+In der Eingabeaufforderung geht dasselbe mit `rbote web --datenordner D:\Daten\Rechnungsbote`.
+
+**Alternativ dauerhaft für einen Windows-Benutzer** über die Umgebungsvariable
+`RECHNUNGSBOTE_DATEN`: Windows-Suche → „Umgebungsvariablen für dieses Konto bearbeiten“ → „Neu…“,
+Name `RECHNUNGSBOTE_DATEN`, Wert der Ordner. Dann reicht wieder ein Doppelklick auf `rbote.exe`.
+Wer nur einzelne Dateien woanders ablegen will, kann statt des ganzen Ordners
+`RECHNUNGSBOTE_TRESOR` (Pfad zur Datei `rechnungsbote.tresor`) bzw. `RECHNUNGSBOTE_KONFIG`
+(Pfad zur Datei `konfiguration.json`) setzen.
+
+Bitte beachten:
+
+- **Immer nur an einem PC gleichzeitig.** Der Rechnungsbote lädt den Tresor beim Anmelden und
+  schreibt ihn beim Speichern als Ganzes zurück. Ist er an zwei PCs zugleich geöffnet, gehen die
+  Änderungen des einen verloren. Vor dem Start am anderen PC das Konsolenfenster schließen.
+- Den Ordner nur für die Personen freigeben, die mit dem Rechnungsboten arbeiten.
+  `konfiguration.json` mit Ihren Kontodaten ist nicht verschlüsselt.
+- Die Einstellungen (u. a. das Auftraggeberkonto) liegen ebenfalls in diesem Ordner und gelten
+  damit für alle. Ein Administrator richtet sie einmal ein.
+
 ## Datenschutz
 
 - Der Rechnungsbote läuft nur auf Ihrem PC. Er sendet nichts ins Internet und ist von anderen
