@@ -17,11 +17,11 @@ Lizenz: MIT, ohne jede Gewährleistung (siehe [Lizenz](#lizenz)). Kein offiziell
 Im öffentlichen Repository baut `.github/workflows/windows-exe.yml` die exe bei jedem Push auf `main` mit `build.bat` auf einem Windows-Runner, macht einen Probelauf (Umwandeln einer Testrechnung, Start der Web-Oberfläche) und legt die ZIP als Artefakt des Laufs ab. Ein zweiter Job prüft `start.bat` mit einer defekten `.venv`. Für ein Release:
 
 ```
-git tag v0.8.0
-git push origin v0.8.0
+git tag v0.8.1
+git push origin v0.8.1
 ```
 
-Dann hängt der Workflow die ZIP an das Release `v0.8.0` an. Die Versionsnummer im Tag sollte zu `__version__` in `zugferd2pain/__init__.py` passen.
+Dann hängt der Workflow die ZIP an das Release `v0.8.1` an. Die Versionsnummer im Tag sollte zu `__version__` in `zugferd2pain/__init__.py` passen.
 
 ### rbote.exe selbst bauen (Windows)
 
