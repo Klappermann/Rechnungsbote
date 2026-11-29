@@ -91,6 +91,8 @@ zeigt **Einstellungen → Datenordner**.
 - `rechnungsbote.tresor`: Lieferantenstamm und Historie, verschlüsselt (AES-256).
 - `rechnungsbote.tresor.bak`: der vorletzte Stand, ebenfalls verschlüsselt.
 - `konfiguration.json`: Ihre Einstellungen und Kontodaten, **nicht** verschlüsselt.
+- `rechnungsbote.tresor.sperre`: zeigt an, dass der Rechnungsbote gerade läuft (siehe unten). Bleibt
+  sie nach einem Absturz liegen, stört sie nicht.
 
 **Datensicherung:** Die Datei `rechnungsbote.tresor` regelmäßig kopieren, z. B. auf einen USB-Stick.
 
@@ -129,8 +131,10 @@ Wer nur einzelne Dateien woanders ablegen will, kann statt des ganzen Ordners
 Bitte beachten:
 
 - **Immer nur an einem PC gleichzeitig.** Der Rechnungsbote lädt den Tresor beim Anmelden und
-  schreibt ihn beim Speichern als Ganzes zurück. Ist er an zwei PCs zugleich geöffnet, gehen die
-  Änderungen des einen verloren. Vor dem Start am anderen PC das Konsolenfenster schließen.
+  schreibt ihn beim Speichern als Ganzes zurück. Damit dabei nichts verloren geht, lässt er sich
+  mit demselben Datenordner nur einmal starten. Ein zweiter Start meldet „Der Rechnungsbote läuft
+  bereits mit diesem Datenordner“ und nennt Rechner und Windows-Benutzer, an dem er gerade läuft.
+  Dort das Konsolenfenster schließen, dann geht es hier.
 - Den Ordner nur für die Personen freigeben, die mit dem Rechnungsboten arbeiten.
   `konfiguration.json` mit Ihren Kontodaten ist nicht verschlüsselt.
 - Die Einstellungen (u. a. das Auftraggeberkonto) liegen ebenfalls in diesem Ordner und gelten
