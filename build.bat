@@ -52,6 +52,7 @@ copy /y tools\LIESMICH.txt dist\Rechnungsbote\LIESMICH.txt >nul || goto fehler
 copy /y LICENSE dist\Rechnungsbote\LICENSE.txt >nul || goto fehler
 copy /y LIZENZ.de.md dist\Rechnungsbote\LIZENZ.de.txt >nul || goto fehler
 "%VPY%" tools\lizenzen.py drittlizenzen dist\Rechnungsbote\DRITTLIZENZEN.txt || goto fehler
+"%VPY%" tools\lizenzen.py sbom dist\Rechnungsbote\rechnungsbote.cdx.json || goto fehler
 
 echo Probelauf ...
 dist\Rechnungsbote\rbote.exe --version || goto fehler
@@ -60,11 +61,13 @@ for /f "usebackq delims=" %%v in (`%VPY% -c "import zugferd2pain; print(zugferd2
 set "ZIP=dist\Rechnungsbote-%VERSION%-windows.zip"
 echo Packe %ZIP% ...
 powershell -NoProfile -Command "Compress-Archive -Force -Path 'dist\Rechnungsbote' -DestinationPath '%ZIP%'" || goto fehler
+copy /y dist\Rechnungsbote\rechnungsbote.cdx.json dist\Rechnungsbote-%VERSION%-sbom.cdx.json >nul || goto fehler
 
 echo.
 echo Fertig.
 echo   Programm: %CD%\dist\Rechnungsbote\rbote.exe
 echo   ZIP:      %CD%\%ZIP%
+echo   SBOM:     %CD%\dist\Rechnungsbote-%VERSION%-sbom.cdx.json
 if "%WARTEN%"=="1" pause
 exit /b 0
 

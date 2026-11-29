@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:   # Bau und Probelauf auch vor dem Zusammenführen (ohne Release)
   workflow_dispatch:
 
 permissions:
@@ -43,12 +44,19 @@ jobs:
           if (-not (Select-String -Path "dist\Rechnungsbote\DRITTLIZENZEN.txt" -Pattern "Werkzeug" -Quiet)) { throw "DRITTLIZENZEN.txt fehlt oder ist unvollständig" }
           $zip = Get-ChildItem dist\Rechnungsbote-*-windows.zip | Select-Object -First 1
           "ZIP=$($zip.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $sbom = Get-ChildItem dist\Rechnungsbote-*-sbom.cdx.json | Select-Object -First 1
+          if (-not $sbom) { throw "SBOM fehlt" }
+          $bom = Get-Content $sbom.FullName -Raw | ConvertFrom-Json
+          if ($bom.bomFormat -ne "CycloneDX" -or $bom.components.Count -lt 5) { throw "SBOM ist unvollständig" }
+          "SBOM=$($sbom.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
           Write-Host "Probelauf erfolgreich: $($zip.Name)"
 
       - uses: actions/upload-artifact@v7
         with:
           name: Rechnungsbote-windows
-          path: ${{ env.ZIP }}
+          path: |
+            ${{ env.ZIP }}
+            ${{ env.SBOM }}
 
       - name: Tag passt zur Programmversion (nur bei Tag)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -61,7 +69,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: ${{ env.ZIP }}
+          files: |
+            ${{ env.ZIP }}
+            ${{ env.SBOM }}
 
   start-bat:
     # Prüft start.bat wie auf einem frischen Rechner: defekte .venv wird erkannt und neu angelegt,

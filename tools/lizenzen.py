@@ -1,10 +1,11 @@
-"""Lizenzen der Abhängigkeiten prüfen und DRITTLIZENZEN.txt für die rbote.exe erzeugen.
+"""Lizenzen der Abhängigkeiten prüfen, DRITTLIZENZEN.txt und SBOM für die rbote.exe erzeugen.
 
 Aufruf (in der Umgebung, in der die Pakete aus requirements.txt installiert sind):
 
     python tools/lizenzen.py pakete                  Pakete, die im Programm landen (eins pro Zeile)
     python tools/lizenzen.py pruefen                 Lizenzen mit pip-licenses gegen die Freigabeliste prüfen
     python tools/lizenzen.py drittlizenzen DATEI     DRITTLIZENZEN.txt mit allen Lizenztexten schreiben
+    python tools/lizenzen.py sbom DATEI              Stückliste (SBOM) im Format CycloneDX 1.6 (JSON) schreiben
 
 Gezählt werden nur die Pakete, die das Programm wirklich braucht: requirements.txt samt allen
 (auch indirekten) Abhängigkeiten, passend zum laufenden Betriebssystem. Werkzeuge wie pytest,
@@ -224,6 +225,92 @@ def drittlizenzen(ziel: Path) -> int:
     return 0
 
 
+def _cdx_lizenzen(ausdruck: str) -> list[dict]:
+    """CycloneDX-Lizenzangabe: SPDX-Ausdruck, wenn es einer ist, sonst als Name."""
+    if re.fullmatch(r"[A-Za-z0-9.+-]+(?: (?:AND|OR|WITH) [A-Za-z0-9.+-]+)*", ausdruck) and " " in ausdruck:
+        return [{"expression": ausdruck}]
+    if re.fullmatch(r"[A-Za-z0-9.+-]+", ausdruck) and not ausdruck.endswith("License"):
+        return [{"license": {"id": ausdruck}}]
+    return [{"license": {"name": ausdruck}}]
+
+
+def _sbom_bestandteile(dist: metadata.Distribution) -> list[dict]:
+    """Die in einem Paket eingebauten Bestandteile laut seiner eigenen CycloneDX-SBOM."""
+    teile = []
+    for datei in dist.files or []:
+        p = Path(str(datei)).parts
+        if p and p[0].endswith(".dist-info") and p[-1].endswith(".cyclonedx.json"):
+            daten = json.loads(Path(str(dist.locate_file(datei))).read_text("utf-8"))
+            for k in daten.get("components", []):
+                eintrag = {"type": k.get("type", "library"), "name": k.get("name", "?"),
+                           "version": k.get("version", "")}
+                if k.get("licenses"):
+                    eintrag["licenses"] = k["licenses"]
+                if k.get("purl", "").startswith("pkg:cargo/") and "download_url=file" not in k["purl"]:
+                    eintrag["purl"] = k["purl"]
+                teile.append(eintrag)
+    return teile
+
+
+def _lxml_bibliotheken() -> list[dict]:
+    """Die in die Binärpakete von lxml fest eingebauten C-Bibliotheken (siehe LICENSES.txt von lxml)."""
+    try:
+        from lxml import etree
+        xml = ".".join(map(str, etree.LIBXML_VERSION))
+        xslt = ".".join(map(str, etree.LIBXSLT_VERSION))
+    except ImportError:
+        xml = xslt = ""
+    return [{"type": "library", "name": n, **({"version": v} if v else {}), "licenses": [{"license": {"id": l}}]}
+            for n, v, l in (("libxml2", xml, "MIT"), ("libxslt", xslt, "MIT"), ("libexslt", xslt, "MIT"),
+                            ("libiconv", "", "LGPL-2.1-only"), ("zlib", "", "Zlib"))]
+
+
+def sbom(ziel: Path) -> int:
+    """Stückliste aller Bestandteile der exe (CycloneDX 1.6, JSON)."""
+    import datetime
+    import uuid
+    sys.path.insert(0, str(QUELLE))
+    from zugferd2pain import __version__ as version
+
+    py = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+    bestandteile = [{"type": "platform", "bom-ref": "python", "name": "CPython", "version": py,
+                     "licenses": [{"license": {"id": "PSF-2.0"}}],
+                     "purl": f"pkg:generic/cpython@{py}"}]
+    for d in pakete():
+        name = d.metadata["Name"]
+        eintrag = {"type": "library", "bom-ref": f"pypi:{_name(name)}", "name": name, "version": d.version,
+                   "purl": f"pkg:pypi/{_name(name)}@{d.version}", "licenses": _cdx_lizenzen(_lizenz_kurz(d))}
+        if _name(name) == "lxml":
+            eintrag["components"] = _lxml_bibliotheken()
+        if eingebaut := _sbom_bestandteile(d):
+            eintrag["components"] = eingebaut
+        bestandteile.append(eintrag)
+    try:
+        pyi = metadata.distribution("pyinstaller")
+        bestandteile.append({"type": "library", "bom-ref": "pypi:pyinstaller", "name": "PyInstaller (Starter)",
+                             "version": pyi.version, "purl": f"pkg:pypi/pyinstaller@{pyi.version}",
+                             "licenses": [{"expression": "GPL-2.0-or-later WITH Bootloader-exception"}]})
+    except metadata.PackageNotFoundError:
+        pass
+    bom = {
+        "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
+        "metadata": {
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tools": {"components": [{"type": "application", "name": "tools/lizenzen.py (Rechnungsbote)"}]},
+            "component": {"type": "application", "bom-ref": "rechnungsbote", "name": "Rechnungsbote",
+                          "version": version, "licenses": [{"license": {"id": "MIT"}}],
+                          "externalReferences": [{"type": "vcs",
+                                                  "url": "https://github.com/Klappermann/Rechnungsbote"}]},
+        },
+        "components": bestandteile,
+        "dependencies": [{"ref": "rechnungsbote", "dependsOn": [b["bom-ref"] for b in bestandteile]}],
+    }
+    ziel.write_text(json.dumps(bom, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    print(f"{ziel} geschrieben ({len(bestandteile)} Bestandteile).")
+    return 0
+
+
 def main() -> int:
     befehl = sys.argv[1] if len(sys.argv) > 1 else ""
     if befehl == "pakete":
@@ -233,6 +320,8 @@ def main() -> int:
         return pruefen()
     if befehl == "drittlizenzen" and len(sys.argv) == 3:
         return drittlizenzen(Path(sys.argv[2]))
+    if befehl == "sbom" and len(sys.argv) == 3:
+        return sbom(Path(sys.argv[2]))
     print(__doc__)
     return 2
 
