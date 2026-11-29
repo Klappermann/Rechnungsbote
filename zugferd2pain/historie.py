@@ -137,9 +137,50 @@ class Historie:
                 if z.iban_fehlt and ibans:
                     z.iban_vorschlag = ibans[0]
 
-    def speichern(self, zahlungen: list[Zahlung], msg_id: str, jetzt: dt.datetime | None = None) -> None:
+    @staticmethod
+    def _inzwischen(db, zahlungen: list[Zahlung], bekannt_bis: int) -> list[tuple[Zahlung, str]]:
+        ergebnis = []
+        for z in zahlungen:
+            schluessel = lieferanten_schluessel(z)
+            if not (schluessel and z.rechnungsnummer):
+                continue
+            r = db.execute(
+                "SELECT erzeugt_am, msg_id, betrag FROM zahlung WHERE lieferant=? AND rechnungsnummer=? AND id > ? "
+                "ORDER BY id DESC LIMIT 1", (schluessel, z.rechnungsnummer, bekannt_bis)).fetchone()
+            if r:
+                am = dt.datetime.fromisoformat(r["erzeugt_am"])
+                ergebnis.append((z, f"Rechnung {z.rechnungsnummer} wurde inzwischen ({am:%d.%m.%Y %H:%M}) über "
+                                    f"{betrag_de(r['betrag'])} EUR in eine Datei geschrieben ({r['msg_id']}). "
+                                    "Mögliche Doppelzahlung."))
+        return ergebnis
+
+    @staticmethod
+    def _nummer(db) -> int:
+        return db.execute("SELECT COALESCE(MAX(seq), 0) FROM sqlite_sequence WHERE name='zahlung'").fetchone()[0]
+
+    def letzte_nummer(self) -> int:
+        """Höchste bisher vergebene Nummer einer protokollierten Zahlung (AUTOINCREMENT, nie wiederverwendet)."""
+        with self._verbindung() as db:
+            return self._nummer(db)
+
+    def speichern(self, zahlungen: list[Zahlung], msg_id: str, jetzt: dt.datetime | None = None,
+                  bekannt_bis: int | None = None, alle: list[Zahlung] | None = None) -> list[tuple[Zahlung, str]]:
+        """Protokolliert die Zahlungen und gibt eine leere Liste zurück.
+
+        Mit ``bekannt_bis`` (``letzte_nummer()`` zum Zeitpunkt der Prüfung auf Doppelzahlungen) wird
+        im selben gesperrten Schritt vorher nachgesehen, ob eine der Rechnungen inzwischen, z. B. in
+        einem anderen Browserfenster, in eine Datei geschrieben wurde. Dann wird nichts gespeichert;
+        die Liste nennt alle betroffenen Rechnungen aus ``alle`` (Standard: ``zahlungen``) mit Warnung,
+        und ``self.stand`` enthält die Nummer, bis zu der jetzt geprüft ist.
+        """
         jetzt_s = (jetzt or dt.datetime.now()).replace(microsecond=0).isoformat()
         with self._verbindung() as db:
+            if bekannt_bis is not None:
+                gewaehlt = {id(z) for z in zahlungen}
+                inzwischen = self._inzwischen(db, alle if alle is not None else zahlungen, bekannt_bis)
+                if any(id(z) in gewaehlt for z, _ in inzwischen):
+                    self.stand = self._nummer(db)
+                    return inzwischen
             for z in zahlungen:
                 schluessel = lieferanten_schluessel(z)
                 tag = z.ausfuehrung
@@ -155,6 +196,7 @@ class Historie:
                     "ON CONFLICT(lieferant, iban) DO UPDATE SET zuletzt=excluded.zuletzt, name=excluded.name",
                     (schluessel, z.verkaeufer or z.empfaenger, z.iban, jetzt_s, jetzt_s),
                 )
+        return []
 
     # ------------------------------------------------------------------
     def lieferanten(self, suche: str = "") -> list[sqlite3.Row]:

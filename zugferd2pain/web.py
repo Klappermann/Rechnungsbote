@@ -39,6 +39,7 @@ ERLAUBTE_HOSTS = {"127.0.0.1", "localhost"}
 OFFENE_SEITEN = {"anmelden", "einrichten", "wiederherstellen", "static"}
 _LETZTE_BEREINIGUNG: dict[str, dt.date] = {}
 STAPEL: dict[str, list] = {}  # Token -> Liste von Zahlungen (nur im Arbeitsspeicher)
+BEKANNT_BIS: dict[str, int] = {}  # Token -> letzte protokollierte Zahlung bei der Prüfung auf Doppelzahlungen
 
 
 def _zahl_de(wert) -> str:
@@ -285,6 +286,7 @@ def _sitzung_beenden(token: str | None) -> None:
     if not SITZUNGEN:  # niemand mehr angemeldet: Tresor sperren, Daten aus dem Arbeitsspeicher entfernen
         TRESOR.sperren()
         STAPEL.clear()
+        BEKANNT_BIS.clear()
 
 
 def _sitzung_starten(benutzer: dict) -> None:
@@ -665,8 +667,10 @@ def hochladen():
         if f.filename:
             zahlungen.append(datei_lesen(f.filename, f.read()))
     duplikate_markieren(zahlungen)
-    Historie(TRESOR).pruefen(zahlungen)
     token = secrets.token_urlsafe(12)
+    h = Historie(TRESOR)
+    BEKANNT_BIS[token] = h.letzte_nummer()
+    h.pruefen(zahlungen)
     STAPEL[token] = zahlungen
     return redirect(url_for("pruefen", token=token))
 
@@ -894,7 +898,17 @@ def erzeugen_route(token):
         xml, msg_id = erzeugen(auswahl, kfg.laden(), festes_datum=fest)
     except ValueError as e:
         return redirect(url_for("pruefen", token=token, meldung=str(e)))
-    Historie(TRESOR).speichern(auswahl, msg_id)
+    h = Historie(TRESOR)
+    inzwischen = h.speichern(auswahl, msg_id, bekannt_bis=BEKANNT_BIS.get(token), alle=zahlungen)
+    if inzwischen:
+        # In einem anderen Fenster (oder per Doppelklick) schon erzeugt: nichts ausgeben, Warnung zeigen.
+        # Wer die Rechnung bewusst noch einmal auswählt, kann danach erzeugen.
+        for z, warnung in inzwischen:
+            if warnung not in z.bestaetigen:
+                z.bestaetigen.append(warnung)
+        BEKANNT_BIS[token] = h.stand
+        return redirect(url_for("pruefen", token=token, meldung="Keine Datei erzeugt: Mindestens eine Rechnung wurde inzwischen "
+                                "schon in eine Datei geschrieben. Bitte die gelb markierten Rechnungen prüfen."))
     return Response(
         xml,
         mimetype="application/xml",
@@ -1126,8 +1140,11 @@ def auskunft():
 @nur_admin
 def einstellungen():
     k = kfg.laden()
-    gespeichert = False
-    if request.method == "POST":
+    gespeichert = veraltet = False
+    if request.method == "POST" and request.form.get("stand") != kfg.stand():
+        # Ein anderes Fenster hat die Einstellungen inzwischen gespeichert: nicht überschreiben
+        veraltet = True
+    elif request.method == "POST":
         f = request.form
         a = k.auftraggeber
         a.name, a.iban, a.bic = f.get("name", "").strip(), f.get("iban", "").replace(" ", "").upper(), f.get("bic", "").replace(" ", "").upper()
@@ -1151,7 +1168,10 @@ def einstellungen():
         """
 <form method="post"><div class="karte">
  <h2>Auftraggeber (Ihr Konto)</h2>
+ <input type="hidden" name="stand" value="{{ stand }}">
  {% if gespeichert %}<p class="ok">Gespeichert.</p>{% endif %}
+ {% if veraltet %}<p class="fehler">Nicht gespeichert: Die Einstellungen wurden inzwischen in einem anderen Fenster geändert.
+  Unten stehen jetzt die aktuellen Werte. Bitte Ihre Änderungen noch einmal eintragen und speichern.</p>{% endif %}
  {% for f in fehlend %}<p class="fehler">{{ f }}</p>{% endfor %}
  <label class="feld">Name des Kontoinhabers</label><input type="text" name="name" size="50" maxlength="70" value="{{ k.auftraggeber.name }}">
  <div class="zeile">
@@ -1202,7 +1222,7 @@ def einstellungen():
         tresor_pfad=TRESOR.pfad, konfig_pfad=datenordner.konfig_pfad(),
         k=k,
         fehlend=k.fehlende_angaben(),
-        gespeichert=gespeichert,
+        gespeichert=gespeichert, veraltet=veraltet, stand=kfg.stand(),
     )
 
 

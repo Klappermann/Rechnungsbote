@@ -1,6 +1,7 @@
 """Auftraggeber- und Programmeinstellungen (konfiguration.json)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -49,6 +50,12 @@ class Konfiguration:
         if self.auftraggeber.bic and not bic_gueltig(self.auftraggeber.bic):
             fehler.append("BIC des Auftraggebers ist ungültig.")
         return fehler
+
+
+def stand(pfad: Path | None = None) -> str:
+    """Prüfsumme der gespeicherten Einstellungen, um gleichzeitige Änderungen zu erkennen."""
+    pfad = pfad or datenordner.konfig_pfad()
+    return hashlib.sha256(pfad.read_bytes()).hexdigest()[:16] if pfad.exists() else "neu"
 
 
 def laden(pfad: Path | None = None) -> Konfiguration:
