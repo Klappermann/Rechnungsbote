@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from . import datei_lesen, datenordner, duplikate_markieren
+from .sperre import Gesperrt, Sperre
 from . import konfiguration as kfg
 from .historie import Historie
 from .tresor import Tresor, TresorFehler
@@ -43,6 +44,38 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     if getattr(a, "datenordner", None):
         os.environ["RECHNUNGSBOTE_DATEN"] = str(a.datenordner.resolve())
+
+    # Nur ein Programm gleichzeitig je Tresor, sonst gingen Änderungen verloren (siehe sperre.py)
+    sperre = None
+    if a.befehl in (None, "web") or not a.ohne_historie:
+        sperre = Sperre(datenordner.tresor_pfad())
+        try:
+            sperre.erwerben()
+        except Gesperrt as e:
+            print(e, file=sys.stderr)
+            _warten_vor_dem_schliessen()
+            return 3
+        except OSError as e:
+            print(f"Die Sperrdatei {sperre.pfad} lässt sich nicht anlegen: {e}", file=sys.stderr)
+            _warten_vor_dem_schliessen()
+            return 3
+    try:
+        return _ausfuehren(a)
+    finally:
+        if sperre:
+            sperre.freigeben()
+
+
+def _warten_vor_dem_schliessen() -> None:
+    """Bei Doppelklick auf rbote.exe schlösse sich das Fenster sonst, bevor man die Meldung lesen kann."""
+    if getattr(sys, "frozen", False) and sys.stdin and sys.stdin.isatty():
+        try:
+            input("\nZum Schließen Enter drücken …")
+        except EOFError:
+            pass
+
+
+def _ausfuehren(a: argparse.Namespace) -> int:
     for meldung in datenordner.umziehen():
         print(meldung, file=sys.stderr)
 
