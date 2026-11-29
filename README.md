@@ -31,7 +31,7 @@ Voraussetzung: Python 3.10 oder neuer (python.org) und dieses Repository (z. B. 
 2. Das Skript legt beim ersten Mal eine eigene Bau-Umgebung `.venv-build` an, installiert die Pakete aus `requirements.txt` plus PyInstaller und pytest, lässt die Tests laufen, baut die exe, macht einen kurzen Probelauf (`rbote --version`) und packt eine ZIP.
 3. Ergebnis: `dist\Rechnungsbote\rbote.exe` (den ganzen Ordner `Rechnungsbote` weitergeben, nicht nur die exe) und `dist\Rechnungsbote-<Version>-windows.zip`.
 
-Optionen: `build.bat --ohne-tests` (schneller), `build.bat --ohne-pause` (Fenster wartet am Ende nicht). Python wird wie bei `start.bat` gesucht (`PYTHON`, `python`, `py -3`). Ein bestimmtes Python wählen: vorher `set PYTHON=C:\Pfad\zu\python.exe`. Beteiligte Dateien: `build.bat`, `rbote.py` (Startprogramm), `rbote.spec` (PyInstaller-Bauanleitung), `tools\python_finden.bat` (sucht Python), `tools\version_info.py` (Dateieigenschaften der exe), `tools\LIESMICH.txt` (kommt in den Programmordner).
+Optionen: `build.bat --ohne-tests` (schneller), `build.bat --ohne-pause` (Fenster wartet am Ende nicht). `build.bat --eigener-bootloader` übersetzt den Bootloader von PyInstaller selbst (braucht die Visual Studio Build Tools mit C++); so baut auch GitHub Actions, weil der mitgelieferte Bootloader bei manchen Virenscannern Fehlalarme auslöst. Python wird wie bei `start.bat` gesucht (`PYTHON`, `python`, `py -3`). Ein bestimmtes Python wählen: vorher `set PYTHON=C:\Pfad\zu\python.exe`. Beteiligte Dateien: `build.bat`, `rbote.py` (Startprogramm), `rbote.spec` (PyInstaller-Bauanleitung), `tools\python_finden.bat` (sucht Python), `tools\version_info.py` (Dateieigenschaften der exe), `tools\LIESMICH.txt` (kommt in den Programmordner).
 
 
 ## Start unter Windows mit Python

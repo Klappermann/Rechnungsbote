@@ -4,15 +4,19 @@ REM Ergebnis: dist\Rechnungsbote\rbote.exe und dist\Rechnungsbote-<Version>-wind
 REM Aufruf:   build.bat               (mit Tests)
 REM           build.bat --ohne-tests  (schneller)
 REM           build.bat --ohne-pause  (fuer Skripte, Fenster wartet am Ende nicht)
+REM           build.bat --eigener-bootloader  (PyInstaller-Bootloader selbst uebersetzen; braucht
+REM                                            Visual Studio Build Tools mit C++, so baut GitHub Actions)
 setlocal
 cd /d "%~dp0"
 
 set TESTS=1
 set WARTEN=1
+set BOOTLOADER=0
 :argumente
 if "%~1"=="" goto los
 if /i "%~1"=="--ohne-tests" set TESTS=0
 if /i "%~1"=="--ohne-pause" set WARTEN=0
+if /i "%~1"=="--eigener-bootloader" set BOOTLOADER=1
 shift
 goto argumente
 :los
@@ -36,6 +40,15 @@ if not exist "%VPY%" (echo .venv-build wurde nicht vollstaendig angelegt. & goto
 echo Installiere Pakete ...
 "%VPY%" -m pip install --quiet --upgrade pip || goto fehler
 "%VPY%" -m pip install --quiet -r requirements.txt pyinstaller pytest pip-licenses || goto fehler
+
+REM Der fertig mitgelieferte Bootloader von PyInstaller steckt in vielen Programmen, auch in
+REM Schadsoftware; manche Virenscanner schlagen deshalb heuristisch an. Ein selbst uebersetzter
+REM Bootloader hat diese Kennung nicht.
+if "%BOOTLOADER%"=="1" (
+  echo Uebersetze den PyInstaller-Bootloader aus dem Quelltext ...
+  set PYINSTALLER_COMPILE_BOOTLOADER=1
+  "%VPY%" -m pip install --quiet --force-reinstall --no-deps --no-binary pyinstaller pyinstaller || goto fehler
+)
 
 echo Pruefe Lizenzen der Pakete ...
 "%VPY%" tools\lizenzen.py pruefen || goto fehler

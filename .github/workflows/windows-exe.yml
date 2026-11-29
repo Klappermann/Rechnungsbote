@@ -24,7 +24,7 @@ jobs:
         shell: cmd
         env:
           PYTHON: python
-        run: build.bat --ohne-pause
+        run: build.bat --ohne-pause --eigener-bootloader   # weniger Fehlalarme von Virenscannern
 
       - name: Probelauf der exe
         shell: pwsh
