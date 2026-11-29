@@ -4,7 +4,7 @@ Liest E-Rechnungen (ZUGFeRD 1.0/2.x, Factur-X, XRechnung als CII oder UBL) und e
 
 **Anwender** finden die Bedienungsanleitung in [ANLEITUNG.md](ANLEITUNG.md). Diese README richtet sich an alle, die das Programm selbst bauen, aus dem Quelltext starten oder weiterentwickeln wollen.
 
-Lizenz: MIT, ohne jede Gewährleistung (siehe [Lizenz](#lizenz)).
+Lizenz: MIT, ohne jede Gewährleistung (siehe [Lizenz](#lizenz)). Kein offizielles Produkt des FeRD (siehe [Marken](#marken)).
 
 ## Start unter Windows ohne Python (rbote.exe)
 
@@ -151,6 +151,12 @@ Der Rechnungsbote steht unter der [MIT-Lizenz](LICENSE). Er wird „wie besehen�
 
 Das mitgelieferte Schema `zugferd2pain/schemas/pain.001.001.09_GBIC_5.xsd` stammt von der Deutschen Kreditwirtschaft (DK) bzw. basiert auf ISO 20022; es unterliegt nicht der MIT-Lizenz. Die Testrechnungen in `tests/daten` mit Positionen stammen aus der XRechnung-Testsuite der KoSIT (Apache-2.0). Das Zahnrad-Symbol der Oberfläche stammt aus [Lucide](https://lucide.dev) (ISC).
 
+### Marken
+
+ZUGFeRD® ist eine eingetragene Marke des Forum elektronische Rechnung Deutschland (FeRD) e. V. Der Rechnungsbote ist kein Produkt des FeRD und wird von ihm weder herausgegeben noch unterstützt oder zertifiziert. Weitere genannte Namen wie Factur-X, XRechnung, EBICS oder Profi cash gehören ihren jeweiligen Inhabern und dienen hier nur zur Beschreibung der unterstützten Formate und Programme.
+
+### Lizenzangaben je Datei
+
 Welche Lizenz für welche Datei gilt, steht nach dem [REUSE-Standard](https://reuse.software) in `REUSE.toml`, die Lizenztexte liegen in `LICENSES/`.
 
 ### Lizenzen der Fremdbestandteile
@@ -164,3 +170,9 @@ Die rbote.exe enthält außer dem eigenen Code den Python-Interpreter, die Paket
 - **Lokal**: `build.bat` prüft die Lizenzen ebenfalls, bevor es die exe baut. Einzeln: `python tools/lizenzen.py pruefen` (braucht `pip install pip-licenses`) und `pip install reuse && reuse lint`.
 
 Taucht eine neue Lizenz auf, bitte erst klären, ob sie mit der MIT-Lizenz verträglich ist, und dann die Freigabeliste ergänzen oder das Paket ersetzen.
+
+## Mitmachen und Sicherheit
+
+Beiträge sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (Beiträge stehen unter der MIT-Lizenz, Commits mit `Signed-off-by` nach dem Developer Certificate of Origin). Sicherheitslücken bitte **nicht** als öffentliches Issue melden, sondern vertraulich wie in [SECURITY.md](SECURITY.md) beschrieben.
+
+Zu jedem Release gehört eine Stückliste (SBOM) im Format CycloneDX (`Rechnungsbote-<Version>-sbom.cdx.json`, auch als `rechnungsbote.cdx.json` im Programmordner). Sie wird beim Bauen von `tools/lizenzen.py sbom` erzeugt und nennt alle Bestandteile der exe mit Version und Lizenz. Dependabot schlägt monatlich gesammelte Updates für die Python-Pakete und die GitHub Actions vor (`.github/dependabot.yml`).

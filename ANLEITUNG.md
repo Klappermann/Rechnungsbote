@@ -12,6 +12,10 @@ Technische Details für Entwickler stehen in der [README](README.md).
 > [`LIZENZ.de.md`](LIZENZ.de.md)). Prüfen Sie jede Überweisung vor der Freigabe in Ihrer
 > Banking-Software: Empfänger, IBAN, Betrag und Ausführungsdatum.
 
+ZUGFeRD® ist eine eingetragene Marke des Forum elektronische Rechnung Deutschland (FeRD) e. V.
+Der Rechnungsbote ist kein offizielles Produkt des FeRD und wird von ihm weder unterstützt noch
+zertifiziert.
+
 ## Was Sie brauchen
 
 - Einen Windows-PC (Windows 10 oder 11). Python oder andere Zusatzprogramme sind **nicht** nötig.
