@@ -166,3 +166,16 @@ def test_hinweis_auftraggeber_fehlt_je_nach_rolle(client):
     assert "Auftraggeber noch nicht eingerichtet" in seite
     assert "Jetzt einrichten" not in seite and "/einstellungen" not in seite
     assert "Diese Daten müssen von einem Administrator eingerichtet werden." in seite
+
+
+def test_pruefseite_ohne_admin_link_fuer_benutzer(client):
+    from io import BytesIO
+    from pathlib import Path
+    client.tresor.benutzer_anlegen("Petra", "petras-passwort")
+    petra = web.app.test_client()
+    assert petra.post("/anmelden", data={"name": "Petra", "passwort": "petras-passwort"}).status_code == 302
+    rechnung = (Path(__file__).parent / "daten" / "rechnung_cii.xml").read_bytes()
+    antwort = petra.post("/hochladen", data={"dateien": (BytesIO(rechnung), "r.xml")}, content_type="multipart/form-data")
+    seite = petra.get(antwort.headers["Location"]).get_data(as_text=True)
+    assert "Auftraggeber unvollständig" in seite and "/einstellungen" not in seite
+    assert "Diese Daten müssen von einem Administrator eingerichtet werden." in seite

@@ -695,7 +695,7 @@ def pruefen(token):
     return _seite(
         """
 {% if fehlend %}<div class="karte fehler"><b>Auftraggeber unvollständig:</b> {{ fehlend|join(' ') }}
- <a href="{{ url_for('einstellungen') }}">Einstellungen</a></div>{% endif %}
+ {% if g.benutzer.admin %}<a href="{{ url_for('einstellungen') }}">Einstellungen</a>{% else %}Diese Daten müssen von einem Administrator eingerichtet werden.{% endif %}</div>{% endif %}
 {% if meldung %}<div class="karte fehler">{{ meldung }}</div>{% endif %}
 <form method="post" action="{{ url_for('erzeugen_route', token=token) }}">
 <div class="karte">
