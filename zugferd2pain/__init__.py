@@ -4,7 +4,7 @@ import datetime as dt
 from .extract import ExtraktionsFehler, xml_aus_datei
 from .invoice import Zahlung, rechnung_lesen
 
-__version__ = "0.8.0"
+__version__ = "0.8.1"
 
 
 def datei_lesen(dateiname: str, daten: bytes, heute: dt.date | None = None) -> Zahlung:
