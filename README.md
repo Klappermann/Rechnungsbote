@@ -149,4 +149,18 @@ Mit `ZUGFERD_KORPUS=<Pfad zu github.com/ZUGFeRD/corpus>` läuft zusätzlich ein 
 
 Der Rechnungsbote steht unter der [MIT-Lizenz](LICENSE). Er wird „wie besehen“ bereitgestellt, ohne Gewährleistung und ohne Haftung der Autoren. Eine unverbindliche deutsche Übersetzung liegt in [LIZENZ.de.md](LIZENZ.de.md); maßgeblich ist der englische Text.
 
-Das mitgelieferte Schema `zugferd2pain/schemas/pain.001.001.09_GBIC_5.xsd` stammt von der Deutschen Kreditwirtschaft (DK) bzw. basiert auf ISO 20022; es unterliegt nicht der MIT-Lizenz. Die Testrechnungen in `tests/daten` mit Positionen stammen aus der XRechnung-Testsuite der KoSIT.
+Das mitgelieferte Schema `zugferd2pain/schemas/pain.001.001.09_GBIC_5.xsd` stammt von der Deutschen Kreditwirtschaft (DK) bzw. basiert auf ISO 20022; es unterliegt nicht der MIT-Lizenz. Die Testrechnungen in `tests/daten` mit Positionen stammen aus der XRechnung-Testsuite der KoSIT (Apache-2.0). Das Zahnrad-Symbol der Oberfläche stammt aus [Lucide](https://lucide.dev) (ISC).
+
+Welche Lizenz für welche Datei gilt, steht nach dem [REUSE-Standard](https://reuse.software) in `REUSE.toml`, die Lizenztexte liegen in `LICENSES/`.
+
+### Lizenzen der Fremdbestandteile
+
+Die rbote.exe enthält außer dem eigenen Code den Python-Interpreter, die Pakete aus `requirements.txt` (mit ihren Abhängigkeiten) und den Starter von PyInstaller. Beim Bauen erzeugt `tools/lizenzen.py` daraus die Datei `DRITTLIZENZEN.txt` mit allen Lizenztexten; sie liegt im Programmordner und in der ZIP.
+
+### Automatische Prüfungen
+
+- **Bei jedem Push** (Workflow „Lizenzen und Sicherheit“): Die Lizenzen aller Programm-Pakete werden mit `pip-licenses` gegen die Freigabeliste `tools/lizenzen_erlaubt.txt` geprüft (unter Linux und Windows), `reuse lint` prüft die Lizenzangaben jeder Datei, `pip-audit` sucht bekannte Sicherheitslücken in den Abhängigkeiten. Bei Pull Requests prüft zusätzlich die Dependency Review von GitHub neu hinzukommende Abhängigkeiten.
+- **Monatlich und auf Knopfdruck** (Workflow „ScanCode“): ScanCode durchsucht den Quelltext und die mitgelieferten Pakete nach Lizenztexten und Copyright-Vermerken. Bekannte, geprüfte Funde stehen mit Begründung in `tools/scancode_erwartet.txt`; alles andere lässt den Lauf fehlschlagen. Die Berichte liegen als Artefakt am Lauf.
+- **Lokal**: `build.bat` prüft die Lizenzen ebenfalls, bevor es die exe baut. Einzeln: `python tools/lizenzen.py pruefen` (braucht `pip install pip-licenses`) und `pip install reuse && reuse lint`.
+
+Taucht eine neue Lizenz auf, bitte erst klären, ob sie mit der MIT-Lizenz verträglich ist, und dann die Freigabeliste ergänzen oder das Paket ersetzen.
