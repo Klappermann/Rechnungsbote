@@ -12,8 +12,9 @@
   --schatten: 0 10px 30px rgba(20, 35, 60, .12);
   color-scheme: light dark;
 }
+/* Dunkel nach System, außer hell ist fest gewählt; oder dunkel fest gewählt (thema.js setzt data-thema) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-thema="hell"]) {
     --grund: #14171c;
     --grund2: #1a1e25;
     --karte: #1f242c;
@@ -24,8 +25,23 @@
     --akzent-hover: #8db6f7;
     --akzent-text: #0d1a2e;
     --schatten: 0 10px 30px rgba(0, 0, 0, .45);
+    color-scheme: dark;
   }
 }
+:root[data-thema="dunkel"] {
+  --grund: #14171c;
+  --grund2: #1a1e25;
+  --karte: #1f242c;
+  --text: #e6e9ee;
+  --text2: #a3acb9;
+  --linie: #2f3540;
+  --akzent: #6ea2f5;
+  --akzent-hover: #8db6f7;
+  --akzent-text: #0d1a2e;
+  --schatten: 0 10px 30px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+:root[data-thema="hell"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -61,6 +77,17 @@ nav { display: flex; gap: 4px 18px; flex-wrap: wrap; font-size: .95rem; }
 nav a { color: var(--text2); text-decoration: none; }
 nav a:hover { color: var(--akzent); }
 @media (max-width: 640px) { nav { display: none; } }
+
+/* Umschalter System/Hell/Dunkel, nur mit JavaScript sichtbar */
+.kopf-rechts { display: flex; align-items: center; gap: 18px; }
+.thema { display: none; border: 1px solid var(--linie); border-radius: 8px; padding: 2px; background: var(--grund2); }
+.js .thema { display: inline-flex; }
+.thema button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--text2); font: inherit; font-size: .82rem; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+.thema button:hover { color: var(--text); }
+.thema button[aria-pressed="true"] { background: var(--karte); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.thema button:focus-visible { outline: 2px solid var(--akzent); outline-offset: 1px; }
+.thema svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 420px) { .thema .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
 /* Einstieg */
 .held { padding: 56px 0 64px; background: linear-gradient(180deg, var(--grund2), var(--grund)); }
