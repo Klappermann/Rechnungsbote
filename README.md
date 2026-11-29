@@ -2,7 +2,7 @@
 
 Liest E-Rechnungen (ZUGFeRD 1.0/2.x, Factur-X, XRechnung als CII oder UBL) und erzeugt daraus eine SEPA-Überweisungsdatei im Format **pain.001.001.09**, die man im Online-Banking oder in einer Banking-Software (z. B. per EBICS/FinTS) hochladen kann. Das Programm heißt *Rechnungsbote*, die Programmdatei kurz `rbote.exe`. Im Code heißt das Python-Paket weiterhin `zugferd2pain`.
 
-**Anwender** finden die Bedienungsanleitung in [ANLEITUNG.md](ANLEITUNG.md). Diese README richtet sich an alle, die das Programm selbst bauen, aus dem Quelltext starten oder weiterentwickeln wollen.
+**Anwender** finden die Bedienungsanleitung in [ANLEITUNG.md](ANLEITUNG.md), eine Übersicht auf der Projektseite <https://klappermann.github.io/Rechnungsbote/>. Diese README richtet sich an alle, die das Programm selbst bauen, aus dem Quelltext starten oder weiterentwickeln wollen.
 
 Lizenz: MIT, ohne jede Gewährleistung (siehe [Lizenz](#lizenz)). Kein offizielles Produkt des FeRD (siehe [Marken](#marken)).
 
@@ -170,6 +170,10 @@ Die rbote.exe enthält außer dem eigenen Code den Python-Interpreter, die Paket
 - **Lokal**: `build.bat` prüft die Lizenzen ebenfalls, bevor es die exe baut. Einzeln: `python tools/lizenzen.py pruefen` (braucht `pip install pip-licenses`) und `pip install reuse && reuse lint`.
 
 Taucht eine neue Lizenz auf, bitte erst klären, ob sie mit der MIT-Lizenz verträglich ist, und dann die Freigabeliste ergänzen oder das Paket ersetzen.
+
+## Webseite
+
+Die Projektseite <https://klappermann.github.io/Rechnungsbote/> liegt als schlichtes HTML/CSS im Ordner `webseite/` (ohne Skripte, Cookies, Tracker oder fremde Schriften). Im öffentlichen Repository veröffentlicht sie `.github/workflows/pages.yml` per GitHub Pages, sobald sich auf `main` etwas in `webseite/` ändert (in den Repository-Einstellungen unter *Settings → Pages* muss als *Source* „GitHub Actions“ gewählt sein). Lokal ansehen: `webseite/index.html` im Browser öffnen. Die Bilder in `webseite/bilder/` sind Aufnahmen der Oberfläche mit den Testrechnungen aus `tests/daten` und erfundenen Kontodaten; dort nie Aufnahmen mit echten Rechnungen ablegen.
 
 ## Mitmachen und Sicherheit
 
