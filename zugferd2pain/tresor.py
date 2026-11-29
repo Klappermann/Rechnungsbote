@@ -116,7 +116,7 @@ class Tresor:
     def _kopf_laden(self) -> dict:
         daten = json.loads(self.pfad.read_text(encoding="utf-8"))
         if daten.get("format") != FORMAT:
-            raise TresorFehler(f"{self.pfad} ist keine Tresor-Datei von zugferd2pain.")
+            raise TresorFehler(f"{self.pfad} ist keine Tresor-Datei des Rechnungsboten.")
         if daten.get("version", 0) > VERSION:
             raise TresorFehler("Die Tresor-Datei stammt von einer neueren Programmversion.")
         return daten
