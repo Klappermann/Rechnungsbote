@@ -597,7 +597,7 @@ def start():
     return _seite(
         """
 {% if fehlend %}<div class="karte fehler"><b>Auftraggeber noch nicht eingerichtet:</b> {{ fehlend|join(' ') }}
- <a href="{{ url_for('einstellungen') }}">Jetzt einrichten</a></div>{% endif %}
+ {% if g.benutzer.admin %}<a href="{{ url_for('einstellungen') }}">Jetzt einrichten</a>{% else %}Diese Daten müssen von einem Administrator eingerichtet werden.{% endif %}</div>{% endif %}
 <div class="karte">
  <h2>Rechnungen hochladen</h2>
  <p>ZUGFeRD-/Factur-X-PDFs oder XRechnung-XML-Dateien hierher ziehen oder auswählen. Mehrere Dateien gleichzeitig sind möglich.</p>

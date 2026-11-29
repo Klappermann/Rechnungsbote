@@ -151,3 +151,18 @@ def test_web_rechte_suche_loeschen_auskunft(client):
     assert [r["name"] for r in h.lieferanten()] == ["Beta AG"] and len(h.letzte_zahlungen()) == 1
     assert h.loeschprotokoll()[0]["benutzer"] == "anna"
 
+
+
+def test_hinweis_auftraggeber_fehlt_je_nach_rolle(client):
+    """Nur Administratoren bekommen den Link auf die Einstellungen, Benutzer einen Hinweis."""
+    seite = client.get("/").get_data(as_text=True)
+    assert "Auftraggeber noch nicht eingerichtet" in seite and "Jetzt einrichten" in seite
+    assert "von einem Administrator eingerichtet" not in seite
+
+    client.tresor.benutzer_anlegen("Petra", "petras-passwort")
+    petra = web.app.test_client()
+    assert petra.post("/anmelden", data={"name": "Petra", "passwort": "petras-passwort"}).status_code == 302
+    seite = petra.get("/").get_data(as_text=True)
+    assert "Auftraggeber noch nicht eingerichtet" in seite
+    assert "Jetzt einrichten" not in seite and "/einstellungen" not in seite
+    assert "Diese Daten müssen von einem Administrator eingerichtet werden." in seite
