@@ -1,4 +1,4 @@
-# Rechnungsbote (Version 0.7)
+# Rechnungsbote (Version 0.8)
 
 Liest E-Rechnungen (ZUGFeRD 1.0/2.x, Factur-X, XRechnung als CII oder UBL) und erzeugt daraus eine SEPA-Überweisungsdatei im Format **pain.001.001.09**, die man im Online-Banking oder in einer Banking-Software (z. B. per EBICS/FinTS) hochladen kann. Das Programm heißt *Rechnungsbote*, die Programmdatei kurz `rbote.exe`. Im Code heißt das Python-Paket weiterhin `zugferd2pain`.
 
@@ -17,11 +17,11 @@ Lizenz: MIT, ohne jede Gewährleistung (siehe [Lizenz](#lizenz)). Kein offiziell
 Im öffentlichen Repository baut `.github/workflows/windows-exe.yml` die exe bei jedem Push auf `main` mit `build.bat` auf einem Windows-Runner, macht einen Probelauf (Umwandeln einer Testrechnung, Start der Web-Oberfläche) und legt die ZIP als Artefakt des Laufs ab. Ein zweiter Job prüft `start.bat` mit einer defekten `.venv`. Für ein Release:
 
 ```
-git tag v0.7.0
-git push origin v0.7.0
+git tag v0.8.0
+git push origin v0.8.0
 ```
 
-Dann hängt der Workflow die ZIP an das Release `v0.7.0` an. Die Versionsnummer im Tag sollte zu `__version__` in `zugferd2pain/__init__.py` passen.
+Dann hängt der Workflow die ZIP an das Release `v0.8.0` an. Die Versionsnummer im Tag sollte zu `__version__` in `zugferd2pain/__init__.py` passen.
 
 ### rbote.exe selbst bauen (Windows)
 
