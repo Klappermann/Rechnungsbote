@@ -39,7 +39,13 @@ jobs:
           $web = Start-Process -FilePath $exe -ArgumentList "web","--kein-browser" -PassThru -NoNewWindow
           Start-Sleep -Seconds 8
           $antwort = Invoke-WebRequest -Uri "http://127.0.0.1:8765/einrichten" -UseBasicParsing
+          # Zweiter Start auf demselben Datenordner muss an der Sperre scheitern (Exit-Code 3)
+          $zweiter = Start-Process -FilePath $exe -ArgumentList "web","--kein-browser","--port","8766" -PassThru -NoNewWindow
+          $null = $zweiter.Handle   # sonst liefert PowerShell den Exit-Code nicht
+          $beendet = $zweiter.WaitForExit(20000)
+          if (-not $beendet) { Stop-Process -Id $zweiter.Id -Force }
           Stop-Process -Id $web.Id -Force
+          if (-not $beendet -or $zweiter.ExitCode -ne 3) { throw "Zweiter Start wurde nicht durch die Sperre abgewiesen" }
           if ($antwort.Content -notmatch "Rechnungsbote") { throw "Web-Oberfläche antwortet nicht richtig" }
           if (-not (Select-String -Path "dist\Rechnungsbote\DRITTLIZENZEN.txt" -Pattern "Werkzeug" -Quiet)) { throw "DRITTLIZENZEN.txt fehlt oder ist unvollständig" }
           $zip = Get-ChildItem dist\Rechnungsbote-*-windows.zip | Select-Object -First 1
