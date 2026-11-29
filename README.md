@@ -66,7 +66,7 @@ Tresor und Einstellungen liegen in einem festen Ordner je Windows-Benutzer, unab
 - Windows: `%LOCALAPPDATA%\Rechnungsbote` (z. B. `C:\Users\Anna\AppData\Local\Rechnungsbote`)
 - macOS: `~/Library/Application Support/Rechnungsbote`, Linux: `~/.local/share/Rechnungsbote`
 
-Der genaue Pfad steht unter **Einstellungen → Datenordner**. Ein anderer Ort geht mit `--datenordner ORDNER` (z. B. `rbote web --datenordner D:\Daten\Rechnungsbote`) oder der Umgebungsvariablen `RECHNUNGSBOTE_DATEN`; einzelne Dateien mit `RECHNUNGSBOTE_TRESOR` und `RECHNUNGSBOTE_KONFIG`.
+Der genaue Pfad steht unter **Einstellungen → Datenordner**. Ein anderer Ort geht mit `--datenordner ORDNER` (z. B. `rbote web --datenordner D:\Daten\Rechnungsbote`) oder der Umgebungsvariablen `RECHNUNGSBOTE_DATEN`; einzelne Dateien mit `RECHNUNGSBOTE_TRESOR` und `RECHNUNGSBOTE_KONFIG`. Für einen gemeinsamen Ordner mehrerer Benutzer siehe [ANLEITUNG](ANLEITUNG.md#anderer-datenordner-z-b-gemeinsam-für-mehrere-benutzer); dabei darf immer nur eine Instanz laufen, weil der Tresor beim Speichern als Ganzes geschrieben wird.
 
 ## Kommandozeile
 
