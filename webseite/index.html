@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechnungsbote: E-Rechnungen in SEPA-Überweisungen umwandeln</title>
+<meta name="description" content="Der Rechnungsbote liest E-Rechnungen (ZUGFeRD, Factur-X, XRechnung) und erzeugt daraus eine SEPA-Überweisungsdatei im Format pain.001.001.09. Kostenlos, quelloffen, läuft lokal unter Windows.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fc4'/%3E%3Cpath d='M9 7h10l5 5v13H9z' fill='%23fff'/%3E%3Cpath d='M12 16h8M12 20h6' stroke='%231d5fc4' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<header class="kopf">
+ <div class="breit kopf-innen">
+  <a class="marke" href="#">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="marke-grund"/><path d="M9 7h10l5 5v13H9z" fill="#fff"/><path d="M12 16h8M12 20h6" class="marke-linie" stroke-width="2"/></svg>
+   Rechnungsbote
+  </a>
+  <nav aria-label="Seitennavigation">
+   <a href="#funktionen">Funktionen</a>
+   <a href="#bilder">Bilder</a>
+   <a href="#download">Download</a>
+   <a href="#lizenz">Lizenz</a>
+   <a href="https://github.com/Klappermann/Rechnungsbote">GitHub</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+
+<section class="held">
+ <div class="breit held-innen">
+  <div class="held-text">
+   <p class="dachzeile">Kostenlos · quelloffen · für Windows</p>
+   <h1>Aus E-Rechnungen werden Überweisungen.</h1>
+   <p class="einleitung">Der Rechnungsbote liest E-Rechnungen im Format ZUGFeRD, Factur-X oder XRechnung und
+    erzeugt daraus eine SEPA-Überweisungsdatei (<b>pain.001.001.09</b>). Die importieren Sie in Ihre
+    Banking-Software, zum Beispiel Profi cash, und geben die Zahlungen dort wie gewohnt frei.
+    Kein Abtippen von IBAN, Betrag und Rechnungsnummer mehr.</p>
+   <p class="knoepfe">
+    <a class="knopf haupt" href="https://github.com/Klappermann/Rechnungsbote/releases/latest">Für Windows herunterladen</a>
+    <a class="knopf" href="https://github.com/Klappermann/Rechnungsbote/blob/main/ANLEITUNG.md">Anleitung lesen</a>
+   </p>
+   <p class="klein">Windows 10 oder 11, ohne Installation, ohne Python. Der Rechnungsbote läuft nur auf Ihrem Rechner und hat keinen Zugang zu Ihrer Bank.</p>
+  </div>
+  <figure class="bild held-bild">
+   <picture>
+    <source srcset="bilder/pruefen-dunkel.webp" media="(prefers-color-scheme: dark)">
+    <img src="bilder/pruefen-hell.webp" width="1600" height="1000" alt="Prüfansicht des Rechnungsboten: drei eingelesene Rechnungen mit Empfänger, IBAN, Betrag und Verwendungszweck, eine davon gelb als mögliche Doppelzahlung markiert.">
+   </picture>
+  </figure>
+ </div>
+</section>
+
+<section class="abschnitt" id="ablauf">
+ <div class="breit">
+  <h2>So funktioniert es</h2>
+  <ol class="schritte">
+   <li><span class="nr">1</span><h3>Rechnungen hineinziehen</h3><p>PDFs mit eingebetteter E-Rechnung (ZUGFeRD, Factur-X) oder XML-Dateien (XRechnung, CII oder UBL), gern viele auf einmal.</p></li>
+   <li><span class="nr">2</span><h3>Prüfen</h3><p>Eine Tabelle zeigt Empfänger, IBAN, Betrag, Verwendungszweck und Ausführungsdatum. Auffälliges ist rot oder gelb markiert, Betrag und Text lassen sich anpassen.</p></li>
+   <li><span class="nr">3</span><h3>Datei erzeugen und importieren</h3><p>Ein Klick erzeugt die pain.001-Datei. Sie importieren sie in Ihre Banking-Software und geben die Überweisungen dort frei.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="abschnitt hinterlegt" id="funktionen">
+ <div class="breit">
+  <h2>Funktionen</h2>
+  <div class="raster">
+   <article><h3>Alle gängigen Formate</h3><p>ZUGFeRD 1.0 und 2.x, Factur-X und XRechnung als CII oder UBL, als PDF oder reine XML-Datei.</p></article>
+   <article><h3>Geprüfte SEPA-Datei</h3><p>Jede Datei wird vor der Ausgabe gegen das Schema der Deutschen Kreditwirtschaft und deren Zusatzregeln geprüft. Eine ungültige Datei wird nie ausgegeben.</p></article>
+   <article><h3>Skonto automatisch</h3><p>Skonto wird aus der Rechnung erkannt und abgezogen, solange die Frist läuft. Das Ausführungsdatum liegt dann am Ende der Skontofrist.</p></article>
+   <article><h3>Schutz vor Doppelzahlungen</h3><p>Eine Rechnung, die schon einmal ausgegeben wurde oder doppelt im Stapel liegt, wird markiert und nicht vorausgewählt.</p></article>
+   <article><h3>Warnung bei neuer Bankverbindung</h3><p>Nennt ein bekannter Lieferant plötzlich eine andere IBAN, schlägt der Rechnungsbote Alarm. Das ist ein typisches Betrugsmuster.</p></article>
+   <article><h3>Lieferanten und Historie</h3><p>Jede erzeugte Datei wird protokolliert: wer wann welchen Betrag bekommen hat, durchsuchbar und sortierbar.</p></article>
+   <article><h3>Mehrere Benutzer</h3><p>Eigene Passwörter und zwei Rollen: Administratoren verwalten Einstellungen und Benutzer, Benutzer erzeugen Überweisungen.</p></article>
+   <article><h3>Hell und dunkel</h3><p>Die Oberfläche folgt der Einstellung von Windows oder lässt sich fest auf hell oder dunkel stellen.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="abschnitt" id="datenschutz">
+ <div class="breit zweispaltig">
+  <div>
+   <h2>Ihre Daten bleiben bei Ihnen</h2>
+   <p>Der Rechnungsbote ist kein Cloud-Dienst. Er läuft auf Ihrem Windows-Rechner und ist nur dort im Browser
+    erreichbar, nicht aus dem Netzwerk.</p>
+  </div>
+  <ul class="haken">
+   <li>Lieferantenstamm und Historie liegen verschlüsselt (AES-256-GCM) auf Ihrem Rechner.</li>
+   <li>Hochgeladene Rechnungen bleiben nur im Arbeitsspeicher.</li>
+   <li>Ohne Anmeldung ist keine Seite erreichbar, nach 30 Minuten ohne Aktivität wird abgemeldet.</li>
+   <li>Auskunft und Löschung nach DSGVO direkt in der Oberfläche, mit einstellbaren Löschfristen.</li>
+   <li>Der Quelltext ist öffentlich und kann von jedem geprüft werden.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="abschnitt hinterlegt" id="bilder">
+ <div class="breit">
+  <h2>Bilder</h2>
+  <p class="klein">Alle Bilder zeigen Beispieldaten.</p>
+  <div class="galerie">
+   <figure class="bild"><a href="bilder/hochladen.webp"><img src="bilder/hochladen.webp" width="1600" height="1000" loading="lazy" alt="Seite Rechnungen hochladen mit drei ausgewählten Dateien."></a><figcaption>Rechnungen hineinziehen oder auswählen</figcaption></figure>
+   <figure class="bild"><a href="bilder/details-dunkel.webp"><img src="bilder/details-dunkel.webp" width="1600" height="1000" loading="lazy" alt="Detailansicht einer Rechnung im dunklen Design mit Positionen, Beträgen und Zahlungsangaben."></a><figcaption>Die ganze Rechnung mit allen Positionen ansehen</figcaption></figure>
+   <figure class="bild"><a href="bilder/historie-hell.webp"><img src="bilder/historie-hell.webp" width="1600" height="1000" loading="lazy" alt="Lieferantenstamm und Liste der erzeugten Überweisungen."></a><figcaption>Lieferantenstamm und erzeugte Überweisungen</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="abschnitt" id="download">
+ <div class="breit zweispaltig">
+  <div>
+   <h2>Herunterladen und starten</h2>
+   <p>Die fertige Programmdatei gibt es kostenlos auf GitHub. Sie wird dort automatisch aus dem
+    öffentlichen Quelltext gebaut.</p>
+   <p class="knoepfe"><a class="knopf haupt" href="https://github.com/Klappermann/Rechnungsbote/releases/latest">Neueste Version herunterladen</a></p>
+   <p class="klein">Unter „Assets“ die Datei <code>Rechnungsbote-&lt;Version&gt;-windows.zip</code> wählen. Zu jeder Version gibt es außerdem eine Stückliste aller Bestandteile (SBOM).</p>
+  </div>
+  <ol class="liste">
+   <li>ZIP herunterladen und entpacken (Rechtsklick, „Alle extrahieren…“).</li>
+   <li>Im Ordner <code>Rechnungsbote</code> die Datei <code>rbote.exe</code> doppelklicken. Der Browser öffnet sich mit der Oberfläche.</li>
+   <li>Meldet Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“, dann „Trotzdem ausführen“. Das Programm ist noch nicht digital signiert.</li>
+   <li>Ersten Benutzer anlegen, Wiederherstellungsschlüssel notieren und in den Einstellungen das eigene Konto eintragen.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="abschnitt hinterlegt" id="lizenz">
+ <div class="breit">
+  <h2>Lizenz und Hinweise</h2>
+  <div class="raster zwei">
+   <article>
+    <h3>MIT-Lizenz, ohne Gewährleistung</h3>
+    <p>Der Rechnungsbote ist freie Software unter der <a href="https://github.com/Klappermann/Rechnungsbote/blob/main/LICENSE">MIT-Lizenz</a>
+     (<a href="https://github.com/Klappermann/Rechnungsbote/blob/main/LIZENZ.de.md">unverbindliche deutsche Übersetzung</a>).
+     Er wird „wie besehen“ bereitgestellt, ohne jede Gewährleistung und ohne Haftung. Bitte prüfen Sie jede
+     Überweisung vor der Freigabe in Ihrer Banking-Software: Empfänger, IBAN, Betrag und Ausführungsdatum.</p>
+   </article>
+   <article>
+    <h3>Marken</h3>
+    <p>ZUGFeRD® ist eine eingetragene Marke des Forum elektronische Rechnung Deutschland (FeRD) e.&nbsp;V.
+     Der Rechnungsbote ist kein Produkt des FeRD und wird von ihm weder herausgegeben noch unterstützt
+     oder zertifiziert. Factur-X, XRechnung, EBICS, Profi cash und Windows gehören ihren jeweiligen Inhabern
+     und werden hier nur zur Beschreibung genannt.</p>
+   </article>
+   <article>
+    <h3>Mitmachen</h3>
+    <p>Fehler und Wünsche gern als <a href="https://github.com/Klappermann/Rechnungsbote/issues">Issue auf GitHub</a>.
+     Wie Beiträge funktionieren, steht in <a href="https://github.com/Klappermann/Rechnungsbote/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+   </article>
+   <article>
+    <h3>Sicherheitslücke gefunden?</h3>
+    <p>Bitte nicht öffentlich melden, sondern vertraulich wie in
+     <a href="https://github.com/Klappermann/Rechnungsbote/blob/main/SECURITY.md">SECURITY.md</a> beschrieben.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="fuss">
+ <div class="breit">
+  <p><a href="https://github.com/Klappermann/Rechnungsbote">Quelltext auf GitHub</a> ·
+   <a href="https://github.com/Klappermann/Rechnungsbote/blob/main/ANLEITUNG.md">Anleitung</a> ·
+   <a href="https://github.com/Klappermann/Rechnungsbote/blob/main/README.md">Für Entwickler</a></p>
+  <p class="klein">Diese Seite setzt keine Cookies, verwendet keine Tracker und lädt nichts von fremden Servern.
+   Sie wird von GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch notwendige Zugriffsdaten wie die
+   IP-Adresse, siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+ </div>
+</footer>
+
+</body>
+</html>
