@@ -1,0 +1,83 @@
+name: Lizenzen und Sicherheit
+
+# Bei jedem Push und Pull Request:
+#  - Lizenzen aller Pakete, die im Programm landen, gegen tools/lizenzen_erlaubt.txt (pip-licenses)
+#  - Lizenz- und Copyright-Angaben jeder Datei nach dem REUSE-Standard (reuse lint)
+#  - bekannte Sicherheitslücken in den Abhängigkeiten (pip-audit)
+#  - bei Pull Requests zusätzlich: neue Abhängigkeiten mit unerwünschter Lizenz oder Lücke (Dependency Review)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lizenzen:
+    name: Lizenzen der Abhängigkeiten (${{ matrix.os }})
+    # Auch unter Windows, weil dort andere Pakete dazukommen können (z. B. colorama für click)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Nur die Programm-Pakete und pip-licenses installieren
+        shell: bash
+        run: python -m pip install --quiet -r requirements.txt pip-licenses
+      - name: Lizenzen prüfen
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "### Lizenzen der Abhängigkeiten (${{ matrix.os }})" >> "$GITHUB_STEP_SUMMARY"
+          python tools/lizenzen.py pruefen | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: DRITTLIZENZEN.txt probehalber erzeugen
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: python tools/lizenzen.py drittlizenzen DRITTLIZENZEN.txt
+      - uses: actions/upload-artifact@v7
+        if: matrix.os == 'windows-latest'
+        with:
+          name: DRITTLIZENZEN
+          path: DRITTLIZENZEN.txt
+
+  reuse:
+    name: REUSE (Lizenzangaben jeder Datei)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet "reuse>=5"
+      - name: reuse lint
+        run: reuse lint
+
+  pip-audit:
+    name: Sicherheitslücken (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet pip-audit
+      - name: pip-audit
+        run: pip-audit --requirement requirements.txt --progress-spinner off --desc on
+
+  dependency-review:
+    name: Dependency Review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, ZPL-2.1, PSF-2.0

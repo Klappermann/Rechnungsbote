@@ -1,0 +1,44 @@
+# Erwartete Lizenzfunde für tools/scancode_auswerten.py (monatliche ScanCode-Prüfung).
+# Format: Pfadmuster: erlaubte SPDX-Schlüssel (mit Leerzeichen getrennt), "*" = alles erlaubt.
+# Es gelten alle passenden Zeilen zusammen. Jede Ausnahme bitte kurz begründen.
+
+[quelltext]
+# Eigener Code steht unter MIT
+*: MIT
+# Lizenztexte selbst
+LICENSES/Apache-2.0.txt: Apache-2.0
+LICENSES/ISC.txt: ISC
+# REUSE.toml nennt die Lizenzen der Fremddateien
+REUSE.toml: *
+# Testrechnungen aus der XRechnung-Testsuite der KoSIT
+tests/daten/xrechnung_*.xml: Apache-2.0
+# Zahnrad-Symbol aus Lucide
+zugferd2pain/web.py: ISC
+# Diese Dateien zählen Lizenzen nur auf bzw. enthalten die Texte für DRITTLIZENZEN.txt
+tools/lizenzen.py: *
+tools/lizenzen_erlaubt.txt: *
+tools/drittlizenzen/*: *
+LICENSES/LicenseRef-*.txt: *
+tools/scancode_erwartet.txt: *
+.github/workflows/*.yml: *
+README.md: *
+
+[pakete]
+# Freizügige Lizenzen, mit MIT verträglich
+*: MIT MIT-0 BSD-2-Clause BSD-3-Clause Apache-2.0 ISC ZPL-2.1 PSF-2.0 Python-2.0 Zlib LicenseRef-scancode-unknown-license-reference
+# Lizenzübersichten der Pakete nennen viele Lizenzen auf einmal
+*.dist-info/*: *
+# Code aus ElementTree (Secret Labs), freizügig
+lxml/*.py: LicenseRef-scancode-secret-labs-2011
+# Header aus libiconv (LGPL-2.1). lxml bindet libiconv in seine Binärpakete ein; die LGPL-2.1
+# steht deshalb in DRITTLIZENZEN.txt, lxml liegt in der exe als austauschbare Datei vor.
+lxml/includes/extlibs/*charset.h: LGPL-2.0-or-later
+# Schematron-Schema von ISO (Lizenztext in der Datei), wird von Rechnungsbote nicht benutzt
+lxml/isoschematron/resources/rng/iso-schematron.rng: LicenseRef-scancode-proprietary-license
+# Adobe-Schriftmetriken und Glyphenlisten (freizügig)
+pypdf/_codecs/*: APAFML Unicode-3.0
+pypdf/generic/_font.py: Adobe-Glyph
+# Aus der Python-Standardbibliothek übernommen (asyncore)
+waitress/wasyncore.py: HPND
+# Symbole der Debug-Seite (nur im Entwicklungsmodus, CC-BY)
+werkzeug/debug/shared/*: CC-BY-2.5 CC-BY-3.0

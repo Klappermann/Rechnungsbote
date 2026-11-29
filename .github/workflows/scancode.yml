@@ -1,0 +1,65 @@
+name: ScanCode (gründliche Lizenzprüfung)
+
+# Durchsucht monatlich und auf Knopfdruck den Quelltext und die mitgelieferten Python-Pakete
+# nach Lizenztexten und Copyright-Vermerken (ScanCode Toolkit). Funde, die nicht in
+# tools/scancode_erwartet.txt stehen, lassen den Lauf fehlschlagen. Die vollständigen Berichte
+# (JSON und HTML) liegen danach als Artefakt "scancode-berichte" am Lauf.
+
+on:
+  schedule:
+    - cron: "17 4 1 * *"   # am 1. jedes Monats, 4:17 Uhr UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scancode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: quelltext
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: ScanCode installieren
+        # pluggy < 1.6: neuere Versionen vertragen sich nicht mit plugincode 32
+        run: |
+          python -m venv scancode-venv
+          scancode-venv/bin/pip install --quiet scancode-toolkit "pluggy<1.6"
+          scancode-venv/bin/scancode --version
+
+      - name: Programm-Pakete in eigene Umgebung installieren
+        run: |
+          python -m venv programm-venv
+          programm-venv/bin/pip install --quiet -r quelltext/requirements.txt
+          echo "PAKETE=$(programm-venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" >> "$GITHUB_ENV"
+
+      - name: Quelltext scannen
+        run: >
+          scancode-venv/bin/scancode --license --copyright --info --strip-root --processes 4 --quiet
+          --ignore ".git/*"
+          --json-pp scancode-quelltext.json --html scancode-quelltext.html quelltext
+
+      - name: Pakete scannen
+        run: >
+          scancode-venv/bin/scancode --license --copyright --strip-root --processes 4 --quiet
+          --ignore "pip" --ignore "pip-*" --ignore "*.so" --ignore "__pycache__"
+          --json-pp scancode-pakete.json --html scancode-pakete.html "$PAKETE"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scancode-berichte
+          path: scancode-*.*
+
+      - name: Auswerten
+        run: |
+          fehler=0
+          python quelltext/tools/scancode_auswerten.py quelltext scancode-quelltext.json >> "$GITHUB_STEP_SUMMARY" || fehler=1
+          python quelltext/tools/scancode_auswerten.py pakete scancode-pakete.json >> "$GITHUB_STEP_SUMMARY" || fehler=1
+          cat "$GITHUB_STEP_SUMMARY"
+          exit $fehler
