@@ -66,9 +66,7 @@ Tresor und Einstellungen liegen in einem festen Ordner je Windows-Benutzer, unab
 - Windows: `%LOCALAPPDATA%\Rechnungsbote` (z. B. `C:\Users\Anna\AppData\Local\Rechnungsbote`)
 - macOS: `~/Library/Application Support/Rechnungsbote`, Linux: `~/.local/share/Rechnungsbote`
 
-Der genaue Pfad steht unter **Einstellungen → Datenordner**. Ein anderer Ort geht mit `--datenordner ORDNER` (z. B. `rbote web --datenordner D:\Daten\Rechnungsbote`) oder der Umgebungsvariablen `RECHNUNGSBOTE_DATEN`; einzelne Dateien mit `RECHNUNGSBOTE_TRESOR` und `RECHNUNGSBOTE_KONFIG`. Die alten Namen `ZUGFERD2PAIN_…` gelten weiter.
-
-**Umzug von älteren Versionen:** Beim Start holt das Programm bestehende Dateien in den Datenordner: aus `%LOCALAPPDATA%\zugferd2pain` (Version 0.6) sowie aus Arbeits- und Programmordner (bis 0.5); `zugferd2pain.tresor` heißt danach `rechnungsbote.tresor`. Jede Datei wird kopiert und Byte für Byte verglichen. Erst danach wird die alte Datei in `….umgezogen` umbenannt, sie wird nicht gelöscht. Liegt im Datenordner schon eine andere Datei gleichen Namens, wird nichts überschrieben; das Konsolenfenster zeigt dann einen Hinweis. Wenn alles läuft, können die `.umgezogen`-Dateien gelöscht werden.
+Der genaue Pfad steht unter **Einstellungen → Datenordner**. Ein anderer Ort geht mit `--datenordner ORDNER` (z. B. `rbote web --datenordner D:\Daten\Rechnungsbote`) oder der Umgebungsvariablen `RECHNUNGSBOTE_DATEN`; einzelne Dateien mit `RECHNUNGSBOTE_TRESOR` und `RECHNUNGSBOTE_KONFIG`.
 
 ## Kommandozeile
 
