@@ -1,0 +1,11 @@
+Prüfschema der Deutschen Kreditwirtschaft (DK) für SEPA-Überweisungen
+
+Die Datei zugferd2pain/schemas/pain.001.001.09_GBIC_5.xsd ist das Prüfschema (Technical
+Validation Subset, GBIC_5) der Deutschen Kreditwirtschaft für pain.001.001.09 gemäß Anlage 3
+des DFÜ-Abkommens. Es beruht auf den Nachrichtendefinitionen von ISO 20022 und wird von der
+Deutschen Kreditwirtschaft öffentlich und kostenfrei bereitgestellt (https://www.ebics.de).
+
+Die Datei wird unverändert mitgeliefert, damit erzeugte Überweisungsdateien vor der Einreichung
+gegen das Schema der Banken geprüft werden können. Sie unterliegt nicht der MIT-Lizenz des
+Rechnungsboten. Alle Rechte liegen bei der Deutschen Kreditwirtschaft bzw. bei ISO.
+Eine ausdrückliche Lizenz für die Weitergabe ist in der Datei nicht angegeben.

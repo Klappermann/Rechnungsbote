@@ -188,8 +188,14 @@ try { document.documentElement.dataset.schema = localStorage.getItem('rechnungsb
    <svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Rechnungen hochladen</a></li>
   <li><a href="{{ url_for('historie') }}" {% if request.endpoint == 'historie' %}aria-current="page"{% endif %}>
    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lieferanten &amp; Historie</a></li>
+  {# Zahnrad-Symbol "settings" aus Lucide (https://lucide.dev)
+     SPDX-SnippetBegin
+     SPDX-License-Identifier: ISC
+     SPDX-SnippetCopyrightText: 2026 Lucide Icons and Contributors
+  #}
   {% if g.benutzer.admin %}<li><a href="{{ url_for('einstellungen') }}" {% if request.endpoint == 'einstellungen' %}aria-current="page"{% endif %}>
    <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Einstellungen</a></li>{% endif %}
+  {# SPDX-SnippetEnd #}
   <li><a href="{{ url_for('konto') }}" {% if request.endpoint == 'konto' %}aria-current="page"{% endif %}>
    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Benutzer</a></li>
  </ul>{% endif %}

@@ -1,0 +1,22 @@
+# Lizenz- und Copyright-Angaben für alle Dateien nach dem REUSE-Standard der FSFE (https://reuse.software).
+# Prüfen mit: pip install reuse && reuse lint
+# Spätere Einträge haben Vorrang vor früheren.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Klappermann"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "zugferd2pain/schemas/*.xsd"
+precedence = "override"
+SPDX-FileCopyrightText = "Die Deutsche Kreditwirtschaft (DK), auf Grundlage von ISO 20022"
+SPDX-License-Identifier = "LicenseRef-DK-Schema"
+
+[[annotations]]
+path = ["tests/daten/xrechnung_cii_positionen.xml", "tests/daten/xrechnung_ubl_positionen.xml"]
+precedence = "override"
+SPDX-FileCopyrightText = "Koordinierungsstelle für IT-Standards (KoSIT), XRechnung-Testsuite (https://github.com/itplr-kosit/xrechnung-testsuite)"
+SPDX-License-Identifier = "Apache-2.0"
