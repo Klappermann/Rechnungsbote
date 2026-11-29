@@ -1,5 +1,6 @@
 """Tests für CSRF-Schutz, Benutzernamen und den festen Datenordner."""
 import pytest
+from urllib.parse import urlparse
 
 from zugferd2pain import datenordner, konfiguration as kfg, web
 from zugferd2pain.tresor import Tresor, TresorFehler, name_pruefen
@@ -159,7 +160,10 @@ def test_startseite_hat_ablagebereich(client):
                                   "javascript:alert(1)", "historie", "", None])
 def test_kein_offener_redirect_nach_anmeldung(ziel):
     with web.app.test_request_context():
-        assert web._sicheres_ziel(ziel) == web.url_for("start")
+        ergebnis = web._sicheres_ziel(ziel)
+        teile = urlparse(ergebnis)
+        assert ergebnis.startswith("/") and not ergebnis.startswith("//")
+        assert not teile.netloc and not teile.scheme
 
 
 @pytest.mark.parametrize("ziel", ["/historie", "/einstellungen?reiter=konten", "/pruefen?"])

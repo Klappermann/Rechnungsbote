@@ -369,14 +369,15 @@ def _sicheres_ziel(ziel: str | None) -> str:
     """Nur Pfade dieser Seite als Ziel nach der Anmeldung zulassen (kein offener Redirect).
 
     Browser lesen "\\" wie "/" und überspringen Tabulatoren und Zeilenumbrüche, aus "/\\x.de"
-    oder "/\t/x.de" würde also "//x.de" (eine fremde Seite). Solche Ziele werden verworfen.
+    oder "/\t/x.de" würde also "//x.de" (eine fremde Seite). Deshalb werden diese Zeichen zuerst
+    entfernt und danach geprüft, dass weder Schema noch Host übrig bleiben (Muster aus der
+    CodeQL-Dokumentation zu py/url-redirection).
     """
-    if not ziel or "\\" in ziel or any(ord(c) < 32 or ord(c) == 127 for c in ziel):
-        return url_for("start")
-    teile = urlparse(ziel)
-    if teile.scheme or teile.netloc or not ziel.startswith("/") or ziel.startswith("//"):
-        return url_for("start")
-    return ziel.rstrip("?")
+    ziel = re.sub(r"[\x00-\x1f\x7f]", "", ziel or "")
+    ziel = ziel.replace("\\", "").rstrip("?")
+    if ziel.startswith("/") and not urlparse(ziel).netloc and not urlparse(ziel).scheme:
+        return ziel
+    return url_for("start")
 
 
 @app.route("/einrichten", methods=["GET", "POST"])
