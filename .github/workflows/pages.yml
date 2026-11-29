@@ -1,0 +1,45 @@
+name: Webseite
+
+# Veröffentlicht den Ordner webseite/ als GitHub-Pages-Seite
+# (https://klappermann.github.io/Rechnungsbote/), sobald sich dort auf main etwas ändert.
+# Voraussetzung: Settings → Pages → Source „GitHub Actions“.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "webseite/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    name: Webseite packen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: webseite
+
+  veroeffentlichen:
+    name: Webseite veröffentlichen
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
