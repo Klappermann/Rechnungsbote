@@ -152,3 +152,17 @@ def test_cli_version_und_hilfe(capsys):
 def test_startseite_hat_ablagebereich(client):
     seite = client.get("/").get_data(as_text=True)
     assert 'class="ablage"' in seite and 'id="dateien"' in seite and "addEventListener('drop'" in seite
+
+
+@pytest.mark.parametrize("ziel", ["https://boese.example", "//boese.example", "/\\boese.example",
+                                  "\\\\boese.example", "/\t/boese.example", "/\n/boese.example",
+                                  "javascript:alert(1)", "historie", "", None])
+def test_kein_offener_redirect_nach_anmeldung(ziel):
+    with web.app.test_request_context():
+        assert web._sicheres_ziel(ziel) == web.url_for("start")
+
+
+@pytest.mark.parametrize("ziel", ["/historie", "/einstellungen?reiter=konten", "/pruefen?"])
+def test_eigene_seiten_als_ziel_nach_anmeldung(ziel):
+    with web.app.test_request_context():
+        assert web._sicheres_ziel(ziel) == ziel.rstrip("?")
