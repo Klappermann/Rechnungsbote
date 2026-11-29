@@ -33,5 +33,7 @@ In einer Eingabeaufforderung im Programmordner (oder mit dem Ordner im PATH):
 Lizenz
 ------
 MIT-Lizenz (LICENSE.txt, unverbindliche deutsche Übersetzung in LIZENZ.de.txt).
+Die Lizenzen der mitgelieferten Fremdbestandteile (Python, Bibliotheken) stehen in
+DRITTLIZENZEN.txt.
 Das Programm wird ohne jede Gewährleistung bereitgestellt. Bitte jede Überweisung
 vor der Freigabe in der Banking-Software prüfen.

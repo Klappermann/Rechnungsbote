@@ -20,3 +20,9 @@ path = ["tests/daten/xrechnung_cii_positionen.xml", "tests/daten/xrechnung_ubl_p
 precedence = "override"
 SPDX-FileCopyrightText = "Koordinierungsstelle für IT-Standards (KoSIT), XRechnung-Testsuite (https://github.com/itplr-kosit/xrechnung-testsuite)"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "tools/drittlizenzen/LGPL-2.1.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "1991, 1999 Free Software Foundation, Inc."
+SPDX-License-Identifier = "LicenseRef-FSF-Lizenztext"

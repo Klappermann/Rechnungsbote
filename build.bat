@@ -35,7 +35,10 @@ if not exist "%VPY%" (echo .venv-build wurde nicht vollstaendig angelegt. & goto
 
 echo Installiere Pakete ...
 "%VPY%" -m pip install --quiet --upgrade pip || goto fehler
-"%VPY%" -m pip install --quiet -r requirements.txt pyinstaller pytest || goto fehler
+"%VPY%" -m pip install --quiet -r requirements.txt pyinstaller pytest pip-licenses || goto fehler
+
+echo Pruefe Lizenzen der Pakete ...
+"%VPY%" tools\lizenzen.py pruefen || goto fehler
 
 if "%TESTS%"=="1" (
   echo Starte Tests ...
@@ -48,6 +51,7 @@ echo Baue rbote.exe ...
 copy /y tools\LIESMICH.txt dist\Rechnungsbote\LIESMICH.txt >nul || goto fehler
 copy /y LICENSE dist\Rechnungsbote\LICENSE.txt >nul || goto fehler
 copy /y LIZENZ.de.md dist\Rechnungsbote\LIZENZ.de.txt >nul || goto fehler
+"%VPY%" tools\lizenzen.py drittlizenzen dist\Rechnungsbote\DRITTLIZENZEN.txt || goto fehler
 
 echo Probelauf ...
 dist\Rechnungsbote\rbote.exe --version || goto fehler
