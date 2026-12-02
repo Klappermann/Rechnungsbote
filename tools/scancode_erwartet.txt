@@ -35,8 +35,11 @@ lxml/*.py: LicenseRef-scancode-secret-labs-2011
 # Header aus libiconv (LGPL-2.1). lxml bindet libiconv in seine Binärpakete ein; die LGPL-2.1
 # steht deshalb in DRITTLIZENZEN.txt, lxml liegt in der exe als austauschbare Datei vor.
 lxml/includes/extlibs/*charset.h: LGPL-2.0-or-later
-# Schematron-Schema von ISO (Lizenztext in der Datei), wird von Rechnungsbote nicht benutzt
-lxml/isoschematron/resources/rng/iso-schematron.rng: LicenseRef-scancode-proprietary-license
+# Schematron-Schema aus ISO/IEC 19757-3. Der Hinweis in der Datei erlaubt freies Nutzen, Ändern
+# und kostenloses Weitergeben, solange der Hinweis erhalten bleibt (freizügig, MIT-ähnlich).
+# Rechnungsbote importiert lxml.isoschematron nicht, die Datei landet also nicht in der exe.
+# Ältere ScanCode-Fassungen melden sie als proprietary-license, neuere unter eigenem Schlüssel.
+lxml/isoschematron/resources/rng/iso-schematron.rng: LicenseRef-scancode-proprietary-license LicenseRef-scancode-iso-schematron-19757-3
 # Adobe-Schriftmetriken und Glyphenlisten (freizügig)
 pypdf/_codecs/*: APAFML Unicode-3.0
 pypdf/generic/_font.py: Adobe-Glyph
